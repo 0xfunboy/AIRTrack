@@ -159,3 +159,7 @@ All variables live in `.env` and are optional unless stated otherwise.
 
 ---
 Built with ❤️ by AIRewardrop for operational traders who need insight and control.
+
+## Licensing
+
+Licensing scope and preserved third-party permissions are documented in [LICENSING.md](LICENSING.md). The [0xfunboy Non-Commercial License](LICENSE.md) covers eligible original material only.
