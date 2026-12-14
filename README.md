@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=6,11,20&height=160&section=header&text=AIRTrack&fontSize=60&fontColor=fff&animation=fadeIn&fontAlignY=38&desc=AIR3%20AI%20Agent%20Autotrading%20Tracking%20dApp%20-%20Receive%20trade%20post%20from%20AIR3%20AI...&descAlignY=60&descSize=14" width="100%"/>
+<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=6,11,20&height=160&section=header&text=AIRTrack&fontSize=60&fontColor=fff&animation=fadeIn&fontAlignY=38&desc=Track%20positions%20and%20profit%20or%20loss&descAlignY=60&descSize=14" width="100%"/>
 
 <img src="https://skillicons.dev/icons?i=ts,html,bash,nodejs&theme=dark" alt="Tech stack"/>
 
@@ -8,7 +8,13 @@
 
 # AIRTrack — Trading Operations Dashboard
 
-AIRTrack is a full-stack dashboard for managing discretionary trading activity. The project now ships as a lean TypeScript codebase with a Vite/React client, an Express API written in TypeScript, Prisma ORM, and a PostgreSQL database layer (SQLite remains an option if you tweak the schema).
+AIRTrack is a React dashboard for recording trades and following open positions. Sign in with an Ethereum wallet to view the board. Administrators can add, edit and close trade records through the Express API.
+
+## How a position updates
+
+The [background worker](server/src/index.ts) polls spot prices from CryptoCompare every 60 seconds by default (`WORKER_POLL_MS`). It checks pending entries, updates unrealised P&L on open positions and records a close when the configured stop or target is reached. These transitions update dashboard records without placing exchange orders.
+
+The server sends a `tradeUpdate` WebSocket message containing the current pending and open positions. The [Prisma schema](prisma/schema.prisma) stores the trade history in PostgreSQL. For the separate market data gateway and integration guide, see [AIRapiserv](https://github.com/0xfunboy/AIRapiserv/blob/main/docs/API.md#airtrack-compatibility).
 
 ## Features
 - **Realtime trading board** – add, edit, and close trades with live P/L charts.
@@ -20,7 +26,7 @@ AIRTrack is a full-stack dashboard for managing discretionary trading activity. 
 ## Tech Stack
 - React 18 + Vite + Tailwind via CDN for the frontend experience.
 - Express 5 (TypeScript) with JWT auth and SIWE verification for the API layer.
-- Prisma ORM targeting PostgreSQL by default (switchable via `DATABASE_URL`).
+- Prisma ORM with PostgreSQL. Switching to SQLite or MySQL requires a matching Prisma provider and migrations.
 - WebSockets (`ws`) for realtime broadcasting.
 - WalletConnect / ethers.js for wallet interactions.
 
@@ -139,7 +145,7 @@ All variables live in `.env` and are optional unless stated otherwise.
    pnpm start
    ```
 2. Serve the client bundle from any static host; the Express server already exposes `dist/`.
-3. For a managed database, set `DATABASE_URL` to your Postgres/MySQL instance and run `pnpm migrate`.
+3. For a managed database, set `DATABASE_URL` to your PostgreSQL instance and run `pnpm migrate`.
 4. Consider running the server with a process manager such as PM2 or systemd and placing it behind a reverse proxy (Nginx/Caddy).
 
 ## Security Checklist
